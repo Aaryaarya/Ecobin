@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head') %>
+    <title>Rewards - EcoBin</title>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Points Card -->
+            <div class="col-md-6">
+                <div class="points-card">
+                    <h3>Your Points</h3>
+                    <div class="points-value" id="pointsValue">0</div>
+                    <p>Points earned from waste management activities</p>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Transactions</h5>
+                    </div>
+                    <div class="card-body transaction-list" id="transactionList">
+                        <div class="text-center">Loading transactions...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!-- Leaderboard -->
+                <div class="leaderboard-card mb-4">
+                    <h3>Top Contributors</h3>
+                    <div id="leaderboardList">
+                        <div class="text-center">Loading leaderboard...</div>
+                    </div>
+                </div>
+
+                <!-- Redeem Points -->
+                <div class="redeem-form">
+                    <h3>Redeem Points</h3>
+                    <form id="redeemForm">
+                        <div class="mb-3">
+                            <label for="points" class="form-label">Points to Redeem</label>
+                            <input type="number" class="form-control" id="points" name="points" min="100" step="100" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Redeem Points</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    <script>
+        // Fetch user points and transactions
+        async function fetchPoints() {
+            try {
+                const response = await fetch('/api/rewards/points');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('pointsValue').textContent = data.points;
+                    
+                    const transactionList = document.getElementById('transactionList');
+                    transactionList.innerHTML = data.transactions.length ? data.transactions.map(t => `
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong>${t.type}</strong><br>
+                                <small class="text-muted">${new Date(t.created_at).toLocaleDateString()}</small>
+                            </div>
+                            <div class="text-${t.type === 'earned' ? 'success' : 'danger'}">
+                                ${t.type === 'earned' ? '+' : '-'}${t.points}
+                            </div>
+                        </div>
+                    `).join('') : '<div class="text-center">No transactions yet</div>';
+                }
+            } catch (error) {
+                console.error('Error fetching points:', error);
+            }
+        }
+
+        // Fetch leaderboard
+        async function fetchLeaderboard() {
+            try {
+                const response = await fetch('/api/rewards/leaderboard');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const leaderboardList = document.getElementById('leaderboardList');
+                    leaderboardList.innerHTML = data.leaders.map((leader, index) => `
+                        <div class="leader-row">
+                            <div class="leader-rank">#${index + 1}</div>
+                            <div>
+                                <div>${leader.email.split('@')[0]}</div>
+                                <small class="text-muted">
+                                    ${leader.reports_count} reports • ${leader.collections_count} collections
+                                </small>
+                            </div>
+                            <div class="leader-stats">
+                                <strong>${leader.points}</strong> points
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error fetching leaderboard:', error);
+            }
+        }
+
+        // Handle point redemption
+        document.getElementById('redeemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const points = document.getElementById('points').value;
+
+            try {
+                const response = await fetch('/api/rewards/redeem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ points })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Points redeemed successfully!');
+                    fetchPoints();
+                } else {
+                    alert(data.message || 'Error redeeming points');
+                }
+            } catch (error) {
+                console.error('Error redeeming points:', error);
+                alert('Error redeeming points. Please try again.');
+            }
+        });
+
+        // Initial data load
+        fetchPoints();
+        fetchLeaderboard();
+
+        // Refresh data every 30 seconds
+        setInterval(() => {
+            fetchPoints();
+            fetchLeaderboard();
+        }, 30000);
+    </script>
+</body>
+</html> 

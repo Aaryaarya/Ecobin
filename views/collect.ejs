@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head') %>
+    <title>Collect Waste - EcoBin</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-color: #22c55e;
+            --primary-dark: #15803d;
+            --background-light: #f8fafc;
+        }
+
+        body {
+            background-color: var(--background-light);
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .navbar-brand img {
+            width: 32px;
+            height: 32px;
+        }
+
+        .nav-link {
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            color: var(--primary-color);
+            background-color: #dcfce7;
+            border-radius: 0.375rem;
+        }
+
+        .btn-login {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-login:hover {
+            background-color: var(--primary-dark);
+            color: white;
+        }
+
+        .points-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background-color: #dcfce7;
+            border-radius: 0.375rem;
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+
+        .task-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            background-color: white;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .task-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-in-progress {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-verified {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .map-container {
+            position: relative;
+            height: 600px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 0.5rem;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 0.375rem;
+            border-color: #e5e7eb;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .modal-content {
+            border-radius: 0.5rem;
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 2rem;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            background-color: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .task-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .location {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .location i {
+            color: #6b7280;
+        }
+
+        .verified-badge {
+            background-color: #e0e7ff;
+            color: #4338ca;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .task-details {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reward-earned {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .task-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn-start {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-start:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-verify {
+            background-color: #6366f1;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-verify:hover {
+            background-color: #4f46e5;
+        }
+
+        .no-tasks {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="page-container">
+        <h1 class="page-title">Waste Collection Tasks</h1>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search by area..." id="searchInput">
+        </div>
+
+        <div id="tasksList">
+            <!-- Tasks will be populated here -->
+        </div>
+    </div>
+
+    <!-- Verification Modal -->
+    <div class="modal fade" id="verificationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Verify Collection</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="verificationForm">
+                        <div class="mb-3">
+                            <label for="proofImage" class="form-label">Upload Proof Image</label>
+                            <input type="file" class="form-control" id="proofImage" name="proofImage" accept="image/*" required>
+                            <div id="imagePreview" class="mt-2 d-none">
+                                <img src="" alt="Preview" class="img-fluid rounded">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitVerification">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    <script>
+        let map;
+        let markers = [];
+        let currentTaskId = null;
+
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView([0, 0], 2);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        }
+
+        // Load tasks
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/waste/collection/tasks');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const tasksList = document.getElementById('tasksList');
+                    if (data.tasks.length === 0) {
+                        tasksList.innerHTML = `
+                            <div class="no-tasks">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <p>No collection tasks available at the moment</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    tasksList.innerHTML = data.tasks.map(task => createTaskCard(task)).join('');
+                }
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        // Function to format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        // Function to create task card
+        function createTaskCard(task) {
+            return `
+                <div class="task-card">
+                    <div class="task-header">
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${task.location}
+                        </div>
+                        ${task.verified ? `
+                            <div class="verified-badge">
+                                <i class="fas fa-check-circle"></i>
+                                verified
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="task-details">
+                        <div class="detail-item">
+                            <i class="fas fa-trash"></i>
+                            ${task.wasteType || 'mixed waste'}
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-weight"></i>
+                            approximately ${task.amount} kg
+                        </div>
+                        <div class="detail-item">
+                            <i class="far fa-calendar"></i>
+                            ${formatDate(task.date)}
+                        </div>
+                    </div>
+                    ${task.rewardEarned ? `
+                        <div class="reward-earned">
+                            Reward Earned
+                        </div>
+                    ` : `
+                        <div class="task-actions">
+                            ${!task.inProgress ? `
+                                <button class="btn-start" onclick="startCollection('${task._id}')">
+                                    Start Collection
+                                </button>
+                            ` : `
+                                <button class="btn-verify" onclick="verifyCollection('${task._id}')">
+                                    Verify Collection
+                                </button>
+                            `}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // Start collection
+        async function startCollection(taskId) {
+            try {
+                const response = await fetch(`/api/waste/collection/start/${taskId}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    loadTasks(); // Reload tasks to update UI
+                } else {
+                    alert(data.message || 'Error starting collection');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error starting collection');
+            }
+        }
+
+        // Verify collection
+        async function verifyCollection(taskId) {
+            // Implement file upload and verification logic
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const formData = new FormData();
+                formData.append('proofImage', file);
+
+                try {
+                    const response = await fetch(`/api/waste/collection/verify/${taskId}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        loadTasks(); // Reload tasks to update UI
+                    } else {
+                        alert(data.message || 'Error verifying collection');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error verifying collection');
+                }
+            };
+
+            input.click();
+        }
+
+        // Handle search
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const taskCards = document.querySelectorAll('.task-card');
+            
+            taskCards.forEach(card => {
+                const location = card.querySelector('.location').textContent.toLowerCase();
+                if (location.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Initialize
+        initMap();
+        loadTasks();
+    </script>
+</body>
+</html> 

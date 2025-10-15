@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head') %>
+    <title>Report Waste - EcoBin</title>
+    <style>
+        :root {
+            --primary-color: #22c55e;
+            --primary-dark: #15803d;
+            --background-light: #f8fafc;
+        }
+
+        body {
+            background-color: var(--background-light);
+        }
+
+        .report-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 2rem;
+        }
+
+        .upload-section {
+            margin-bottom: 2rem;
+        }
+
+        .upload-title {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #22c55e;
+            border-radius: 0.75rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f0fdf4;
+        }
+
+        .upload-area:hover {
+            background-color: #dcfce7;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #22c55e;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            color: #22c55e;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text span {
+            text-decoration: underline;
+        }
+
+        .upload-hint {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .verify-button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            margin: 1.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .verify-button:hover {
+            background-color: #4f46e5;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        .form-select {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            background-color: white;
+        }
+
+        .form-select:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+        }
+
+        #imagePreview {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        #imagePreview img {
+            max-width: 100%;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .submit-button:hover {
+            background-color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <div class="container">
+        <div class="report-container">
+            <h1 class="page-title">Report waste</h1>
+
+            <form id="reportForm">
+                <!-- Upload Section -->
+                <div class="upload-section">
+                    <h2 class="upload-title">Upload Waste Image</h2>
+                    <div class="upload-area" onclick="document.getElementById('wasteImage').click()">
+                        <input type="file" id="wasteImage" name="wasteImage" accept="image/*" style="display: none;">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="upload-text">
+                            <span>Upload a file</span> or drag and drop
+                        </p>
+                        <p class="upload-hint">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                    <div id="imagePreview">
+                        <img src="" alt="Preview">
+                    </div>
+                </div>
+
+                <!-- Verify Button -->
+                <button type="button" class="verify-button" id="verifyButton">
+                    Verify Waste
+                </button>
+
+                <!-- Form Fields -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="Enter waste location" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="wasteType" class="form-label">Waste Type</label>
+                        <input type="text" class="form-control" id="wasteType" name="wasteType" placeholder="Verified waste type" readonly>
+                    </div>
+                    <div class="col-12">
+                        <label for="estimatedAmount" class="form-label">Estimated Amount</label>
+                        <select class="form-select" id="estimatedAmount" name="estimatedAmount" required>
+                            <option value="" selected disabled>Select amount</option>
+                            <option value="small">Small (< 5kg)</option>
+                            <option value="medium">Medium (5-20kg)</option>
+                            <option value="large">Large (20-50kg)</option>
+                            <option value="very_large">Very Large (> 50kg)</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Provide additional details about the waste"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+
+    <script>
+        // Handle file upload and preview
+        document.getElementById('wasteImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.style.display = 'block';
+                    preview.querySelector('img').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle drag and drop
+        const uploadArea = document.querySelector('.upload-area');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            uploadArea.classList.add('bg-green-100');
+        }
+
+        function unhighlight(e) {
+            uploadArea.classList.remove('bg-green-100');
+        }
+
+        uploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const file = dt.files[0];
+            document.getElementById('wasteImage').files = dt.files;
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.style.display = 'block';
+                    preview.querySelector('img').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('reportForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/waste/report', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Report submitted successfully!');
+                    window.location.href = '/';
+                } else {
+                    alert(data.message || 'Error submitting report');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting report');
+            }
+        });
+
+        // Handle waste verification
+        document.getElementById('verifyButton').addEventListener('click', async function() {
+            const imageFile = document.getElementById('wasteImage').files[0];
+            if (!imageFile) {
+                alert('Please upload an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', imageFile);
+
+            try {
+                const response = await fetch('/api/waste/verify', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('wasteType').value = data.wasteType;
+                } else {
+                    alert(data.message || 'Error verifying waste');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error verifying waste');
+            }
+        });
+    </script>
+</body>
+</html> 
